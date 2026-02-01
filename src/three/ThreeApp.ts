@@ -34,8 +34,8 @@ export class ThreeApp {
     );
     
     // Position camera for a 3D angled view
-    this.camera.position.set(3, 2, 6);
-    this.camera.lookAt(2, 0, 0);
+    this.camera.position.set(-3, 2, 6);
+    this.camera.lookAt(-3, 0, 0);
 
     this.scene = new THREE.Scene();
     this.scene.add(this.fretboardGroup);
@@ -44,7 +44,7 @@ export class ThreeApp {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.target.set(2, 0, 0); // Look at center of fretboard
+    this.controls.target.set(-3, 0, 0); // Look at center of fretboard
     this.controls.minDistance = 3;
     this.controls.maxDistance = 15;
     this.controls.maxPolarAngle = Math.PI * 0.85; // Prevent flipping under
@@ -128,12 +128,12 @@ export class ThreeApp {
 
     if (width < height) {
       // Portrait mode (phone)
-      this.camera.position.set(3, 4, 9);
+      this.camera.position.set(-3, 4, 9);
     } else {
       // Landscape mode
-      this.camera.position.set(3, 2, 6);
+      this.camera.position.set(-3, 2, 6);
     }
-    this.controls.target.set(2, 0, 0);
+    this.controls.target.set(-3, 0, 0);
     this.controls.update();
   }
 

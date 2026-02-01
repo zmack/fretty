@@ -45,7 +45,8 @@ export class FretboardFactory {
       metalness: 0.1,
     });
     const neckMesh = new THREE.Mesh(neckGeometry, neckMaterial);
-    neckMesh.position.x = length / 2 - this.fretSpacing / 2;
+    // Flip X: center the neck with fret 0 on right
+    neckMesh.position.x = -(length / 2 - this.fretSpacing / 2);
     neckMesh.position.z = -this.neckDepth / 2;
     group.add(neckMesh);
 
@@ -57,11 +58,11 @@ export class FretboardFactory {
       metalness: 0.05,
     });
     const fretboardMesh = new THREE.Mesh(fretboardGeometry, fretboardMaterial);
-    fretboardMesh.position.x = length / 2 - this.fretSpacing / 2;
+    fretboardMesh.position.x = -(length / 2 - this.fretSpacing / 2);
     fretboardMesh.position.z = this.neckThickness / 2;
     group.add(fretboardMesh);
 
-    // Nut (at fret 0)
+    // Nut (at fret 0) - now on the right side
     const nutGeometry = new THREE.BoxGeometry(0.08, this.neckWidth - 0.1, 0.12);
     const nutMaterial = new THREE.MeshStandardMaterial({
       color: 0xf5f5dc,
@@ -69,7 +70,7 @@ export class FretboardFactory {
       metalness: 0.1,
     });
     const nutMesh = new THREE.Mesh(nutGeometry, nutMaterial);
-    nutMesh.position.x = -this.fretSpacing / 2 + 0.04;
+    nutMesh.position.x = this.fretSpacing / 2 - 0.04;
     nutMesh.position.z = this.neckThickness + 0.04;
     group.add(nutMesh);
 
@@ -87,7 +88,8 @@ export class FretboardFactory {
 
     for (let i = 1; i <= this.instrument.fretCount; i++) {
       const mesh = new THREE.Mesh(fretGeometry, fretMaterial);
-      mesh.position.x = i * this.fretSpacing - this.fretSpacing / 2;
+      // Flip X: higher fret numbers go left (negative X)
+      mesh.position.x = -(i * this.fretSpacing - this.fretSpacing / 2);
       mesh.position.z = this.neckThickness + 0.02;
       frets.push(mesh);
     }
@@ -120,9 +122,11 @@ export class FretboardFactory {
       });
 
       const mesh = new THREE.Mesh(geometry, material);
-      const yPos = (i - (this.instrument.strings.length - 1) / 2) * this.stringSpacing;
+      // Flip string order: E (index 0) at top, G (index 3) at bottom
+      const yPos = ((this.instrument.strings.length - 1) / 2 - i) * this.stringSpacing;
       mesh.position.y = yPos;
-      mesh.position.x = length / 2 - this.fretSpacing / 2;
+      // Flip X: center strings with fret 0 on right
+      mesh.position.x = -(length / 2 - this.fretSpacing / 2);
       mesh.position.z = this.neckThickness + 0.08 + radius;
 
       strings.push(mesh);
@@ -148,10 +152,12 @@ export class FretboardFactory {
       for (let fret = 0; fret <= this.instrument.fretCount; fret++) {
         const mesh = new THREE.Mesh(hitGeometry, hitMaterial.clone());
 
+        // Flip X: fret 0 on right (positive X), higher frets go left (negative X)
         const xPos = fret === 0
-          ? -this.fretSpacing / 2
-          : (fret - 0.5) * this.fretSpacing;
-        const yPos = (stringIdx - (this.instrument.strings.length - 1) / 2) * this.stringSpacing;
+          ? this.fretSpacing / 2
+          : -((fret - 0.5) * this.fretSpacing);
+        // Flip string order: E (index 0) at top, G (index 3) at bottom
+        const yPos = ((this.instrument.strings.length - 1) / 2 - stringIdx) * this.stringSpacing;
 
         mesh.position.x = xPos;
         mesh.position.y = yPos;
@@ -179,20 +185,23 @@ export class FretboardFactory {
 
     for (const fret of markerPositions) {
       if (fret <= this.instrument.fretCount) {
+        // Flip X: markers go left (negative X) as fret number increases
+        const xPos = -((fret - 0.5) * this.fretSpacing);
+        
         if (fret === 12) {
           // Double dot for 12th fret
           const mesh1 = new THREE.Mesh(geometry, material);
           const mesh2 = new THREE.Mesh(geometry, material);
-          mesh1.position.x = (fret - 0.5) * this.fretSpacing;
+          mesh1.position.x = xPos;
           mesh1.position.y = this.stringSpacing * 0.7;
           mesh1.position.z = this.neckThickness + 0.01;
-          mesh2.position.x = (fret - 0.5) * this.fretSpacing;
+          mesh2.position.x = xPos;
           mesh2.position.y = -this.stringSpacing * 0.7;
           mesh2.position.z = this.neckThickness + 0.01;
           markers.push(mesh1, mesh2);
         } else {
           const mesh = new THREE.Mesh(geometry, material);
-          mesh.position.x = (fret - 0.5) * this.fretSpacing;
+          mesh.position.x = xPos;
           mesh.position.y = 0;
           mesh.position.z = this.neckThickness + 0.01;
           markers.push(mesh);
