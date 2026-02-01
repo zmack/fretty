@@ -212,8 +212,8 @@ export class StaffRenderer {
       svg.appendChild(text);
     }
 
-    // Add mnemonic legend below staff
-    const legendY = stave.getYForLine(4) + 20;
+    // Add mnemonic legend above staff
+    const legendY = stave.getYForLine(0) - 20;
     const legend1 = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "text",
