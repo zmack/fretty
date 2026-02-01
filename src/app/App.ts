@@ -92,20 +92,25 @@ export class App {
     }
 
     this.store.submitAnswer(result);
+    
+    // Re-render staff with mnemonics after answering
+    if (state.currentQuestion) {
+      this.staffRenderer.render(state.currentQuestion.note, state.currentQuestion.duration, true);
+    }
   }
 
   private nextQuestion(): void {
     const question = this.noteGenerator.generate();
     this.store.setQuestion(question);
     this.fretboardScene.clearHighlights();
-    this.staffRenderer.render(question.note, question.duration);
+    this.staffRenderer.render(question.note, question.duration, false);
   }
 
   private onStateChange(): void {
     const state = this.store.getState();
     
     if (state.currentQuestion && state.appState === 'answering') {
-      this.staffRenderer.render(state.currentQuestion.note, state.currentQuestion.duration);
+      this.staffRenderer.render(state.currentQuestion.note, state.currentQuestion.duration, false);
     }
   }
 }
