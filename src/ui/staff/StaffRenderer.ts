@@ -15,33 +15,51 @@ import {
 import { toVexFlowDuration } from "../../music/theory/Duration";
 
 // Bass clef positions with note name and octave
-// Lines (bottom to top): G2, B2, D3, F3, A3 = "Good Burritos Don't Fall Apart"
-// Spaces (bottom to top): A2, C3, E3, G3 = "All Cows Eat Grass"
-// Extended below: E2 (line), F2 (space)
-// Extended above: B3 (space), C4 (line), D4 (space), E4 (line)
+// Staff lines (bottom to top): G2, B2, D3, F3, A3 = "Good Burritos Don't Fall Apart"
+// Staff spaces (bottom to top): A2, C3, E3, G3 = "All Cows Eat Grass"
 interface StaffNote {
   name: string;
   octave: number;
 }
+
+// All line positions from low to high
+// Going DOWN from G2 by lines: G2 -> E2 -> C2 -> A1 -> F1
+// Index 4 = bottom staff line (G2), Index 8 = top staff line (A3)
 const LINE_NOTES: StaffNote[] = [
-  { name: "E", octave: 2 }, // ledger line below
-  { name: "G", octave: 2 },
-  { name: "B", octave: 2 },
-  { name: "D", octave: 3 },
-  { name: "F", octave: 3 },
-  { name: "A", octave: 3 },
-  { name: "C", octave: 4 }, // middle C ledger line
-  { name: "E", octave: 4 }, // ledger line above
+  { name: "F", octave: 1 }, // index 0: 4 ledger lines below staff
+  { name: "A", octave: 1 }, // index 1: 3 ledger lines below
+  { name: "C", octave: 2 }, // index 2: 2 ledger lines below
+  { name: "E", octave: 2 }, // index 3: 1 ledger line below
+  { name: "G", octave: 2 }, // index 4: bottom staff line (vexLine 4)
+  { name: "B", octave: 2 }, // index 5: staff line 2 (vexLine 3)
+  { name: "D", octave: 3 }, // index 6: staff line 3 (vexLine 2)
+  { name: "F", octave: 3 }, // index 7: staff line 4 (vexLine 1)
+  { name: "A", octave: 3 }, // index 8: top staff line (vexLine 0)
+  { name: "C", octave: 4 }, // index 9: middle C, 1 ledger line above
+  { name: "E", octave: 4 }, // index 10: 2 ledger lines above
 ];
+
+// Spaces: going DOWN from A2 (first staff space) by spaces:
+// A2 -> F2 -> D2 -> B1 -> G1
 const SPACE_NOTES: StaffNote[] = [
-  { name: "F", octave: 2 }, // space below staff
-  { name: "A", octave: 2 },
-  { name: "C", octave: 3 },
-  { name: "E", octave: 3 },
-  { name: "G", octave: 3 },
-  { name: "B", octave: 3 }, // space above staff
-  { name: "D", octave: 4 }, // space above middle C
+  { name: "G", octave: 1 }, // index 0: 4 spaces below staff
+  { name: "B", octave: 1 }, // index 1: 3 spaces below
+  { name: "D", octave: 2 }, // index 2: 2 spaces below
+  { name: "F", octave: 2 }, // index 3: 1 space below staff
+  { name: "A", octave: 2 }, // index 4: bottom staff space
+  { name: "C", octave: 3 }, // index 5: staff space 2
+  { name: "E", octave: 3 }, // index 6: staff space 3
+  { name: "G", octave: 3 }, // index 7: top staff space
+  { name: "B", octave: 3 }, // index 8: 1 space above staff
+  { name: "D", octave: 4 }, // index 9: space above middle C
 ];
+
+// Staff line indices
+const STAFF_LINE_MIN = 4;  // G2
+const STAFF_LINE_MAX = 8;  // A3
+// Staff space indices
+const STAFF_SPACE_MIN = 4; // A2
+const STAFF_SPACE_MAX = 7; // G3
 
 export class StaffRenderer {
   private container: HTMLElement;
@@ -124,26 +142,33 @@ export class StaffRenderer {
     const currentLineIdx = LINE_NOTES.findIndex(isMatch);
     const currentSpaceIdx = SPACE_NOTES.findIndex(isMatch);
 
-    // Always show staff labels (indices 1-5 for lines, 1-4 for spaces)
-    // Extend to include current note if it's on a ledger line
-    let minLineIdx = 1;
-    let maxLineIdx = 5;
-    let minSpaceIdx = 1;
-    let maxSpaceIdx = 4;
+    // Always show staff labels, extend to include current note if on a ledger line
+    // Also extend the other type (lines/spaces) to maintain context
+    let minLineIdx = STAFF_LINE_MIN;
+    let maxLineIdx = STAFF_LINE_MAX;
+    let minSpaceIdx = STAFF_SPACE_MIN;
+    let maxSpaceIdx = STAFF_SPACE_MAX;
 
     if (currentLineIdx >= 0) {
       minLineIdx = Math.min(minLineIdx, currentLineIdx);
       maxLineIdx = Math.max(maxLineIdx, currentLineIdx);
+      // Extend spaces to match
+      minSpaceIdx = Math.min(minSpaceIdx, currentLineIdx);
+      maxSpaceIdx = Math.max(maxSpaceIdx, currentLineIdx);
     }
     if (currentSpaceIdx >= 0) {
       minSpaceIdx = Math.min(minSpaceIdx, currentSpaceIdx);
       maxSpaceIdx = Math.max(maxSpaceIdx, currentSpaceIdx);
+      // Extend lines to match
+      minLineIdx = Math.min(minLineIdx, currentSpaceIdx);
+      maxLineIdx = Math.max(maxLineIdx, currentSpaceIdx);
     }
 
     // Draw line mnemonics
-    // Index 1 = G2 (bottom staff line, vexLine 4), Index 5 = A3 (top staff line, vexLine 0)
+    // STAFF_LINE_MIN (4) = G2 (bottom staff line, vexLine 4)
+    // STAFF_LINE_MAX (8) = A3 (top staff line, vexLine 0)
     for (let i = minLineIdx; i <= maxLineIdx && i < LINE_NOTES.length; i++) {
-      const vexLine = 5 - i; // G2 (i=1) -> vexLine 4, A3 (i=5) -> vexLine 0
+      const vexLine = STAFF_LINE_MAX - i; // G2 (i=4) -> vexLine 4, A3 (i=8) -> vexLine 0
       const y = stave.getYForLine(vexLine);
       const staffNote = LINE_NOTES[i];
       const isCurrentNoteMatch = isMatch(staffNote);
@@ -163,9 +188,10 @@ export class StaffRenderer {
     }
 
     // Draw space mnemonics
-    // Index 1 = A2 (bottom staff space), Index 4 = G3 (top staff space)
+    // STAFF_SPACE_MIN (4) = A2 (bottom staff space, between vexLines 4 and 3)
+    // STAFF_SPACE_MAX (7) = G3 (top staff space, between vexLines 1 and 0)
     for (let i = minSpaceIdx; i <= maxSpaceIdx && i < SPACE_NOTES.length; i++) {
-      const vexLineBelow = 5 - i; // A2 (i=1) is between vexLine 4 and 3
+      const vexLineBelow = STAFF_LINE_MAX - i; // A2 (i=4) -> vexLine 4
       const yBelow = stave.getYForLine(vexLineBelow);
       const yAbove = stave.getYForLine(vexLineBelow - 1);
       const y = (yAbove + yBelow) / 2;
