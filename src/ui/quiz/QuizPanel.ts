@@ -1,6 +1,8 @@
 import type { Store } from '../../app/store';
 import { NOTE_NAMES, type NoteName, formatNoteName } from '../../music/theory/Note';
 import { DURATIONS, DURATION_SYMBOLS, type Duration } from '../../music/theory/Duration';
+import { fretToNote } from '../../music/instruments/FretMapping';
+import { Bass4 } from '../../music/instruments/Bass4';
 
 export class QuizPanel {
   private container: HTMLElement;
@@ -57,7 +59,8 @@ export class QuizPanel {
     if (!state.lastResult) {
       if (state.userAnswer.fretPosition) {
         const pos = state.userAnswer.fretPosition;
-        return `Selected: String ${4 - pos.stringIndex} (${['E', 'A', 'D', 'G'][pos.stringIndex]}), Fret ${pos.fret}`;
+        const selectedNote = fretToNote(Bass4, pos.stringIndex, pos.fret);
+        return `Selected: ${selectedNote.name}${selectedNote.octave} (String ${['E', 'A', 'D', 'G'][pos.stringIndex]}, Fret ${pos.fret})`;
       }
       return 'Tap a fret position on the bass';
     }
@@ -67,7 +70,13 @@ export class QuizPanel {
     }
 
     const correctNote = state.currentQuestion?.note;
-    return `✗ Answer: ${correctNote?.name}${correctNote?.octave}`;
+    const userPos = state.userAnswer.fretPosition;
+    let userNoteText = '';
+    if (userPos) {
+      const userNote = fretToNote(Bass4, userPos.stringIndex, userPos.fret);
+      userNoteText = ` | You played: ${userNote.name}${userNote.octave}`;
+    }
+    return `✗ Answer: ${correctNote?.name}${correctNote?.octave}${userNoteText}`;
   }
 
   private renderNoteButtons(): void {
@@ -86,6 +95,9 @@ export class QuizPanel {
       if (state.appState === 'feedback' && state.lastResult) {
         if (name === state.currentQuestion?.note.name) {
           btn.classList.add('correct');
+          if (state.userAnswer.noteName === name) {
+            btn.textContent = '✓ ' + formatNoteName(name);
+          }
         } else if (state.userAnswer.noteName === name && !state.lastResult.noteNameCorrect) {
           btn.classList.add('incorrect');
         }
@@ -117,6 +129,9 @@ export class QuizPanel {
       if (state.appState === 'feedback' && state.lastResult) {
         if (duration === state.currentQuestion?.duration) {
           btn.classList.add('correct');
+          if (state.userAnswer.duration === duration) {
+            btn.innerHTML = '✓ ' + DURATION_SYMBOLS[duration];
+          }
         } else if (state.userAnswer.duration === duration && !state.lastResult.durationCorrect) {
           btn.classList.add('incorrect');
         }
