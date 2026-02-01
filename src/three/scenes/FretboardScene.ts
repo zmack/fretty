@@ -23,6 +23,9 @@ export class FretboardScene {
 
     // Slight tilt for better 3D perception
     this.group.rotation.x = -0.15;
+    
+    // Shift fretboard to the right to avoid overlapping with staff UI
+    this.group.position.x = 1.5;
 
     return this.meshes.hitAreas;
   }

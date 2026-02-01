@@ -185,8 +185,9 @@ export class FretboardFactory {
 
     for (const fret of markerPositions) {
       if (fret <= this.instrument.fretCount) {
-        // Flip X: markers go left (negative X) as fret number increases
-        const xPos = -((fret - 0.5) * this.fretSpacing);
+        // Markers go in the CENTER of the fret space (between fret wires)
+        // Fret 3 marker goes between fret wire 2 and fret wire 3
+        const xPos = -((fret - 1) * this.fretSpacing);
         
         if (fret === 12) {
           // Double dot for 12th fret

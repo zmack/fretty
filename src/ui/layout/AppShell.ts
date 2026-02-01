@@ -28,15 +28,10 @@ export class AppShell {
     const overlay = document.createElement('div');
     overlay.className = 'ui-overlay';
 
-    // Top bar with staff and score
-    const topBar = document.createElement('div');
-    topBar.className = 'top-bar';
-
+    // Staff on the left side
     const staffContainer = document.createElement('div');
     staffContainer.className = 'staff-container';
     staffContainer.id = 'staff-container';
-
-    topBar.appendChild(staffContainer);
 
     // Bottom controls
     const quizPanel = document.createElement('div');
@@ -49,7 +44,7 @@ export class AppShell {
     resetViewBtn.innerHTML = '⟲';
     resetViewBtn.title = 'Reset view';
 
-    overlay.appendChild(topBar);
+    overlay.appendChild(staffContainer);
     overlay.appendChild(quizPanel);
     overlay.appendChild(resetViewBtn);
 

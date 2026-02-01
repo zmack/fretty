@@ -44,29 +44,25 @@ html, body {
   inset: 0;
   pointer-events: none;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  flex-direction: row;
+  align-items: stretch;
 }
 
-/* Top bar with staff */
-.top-bar {
-  pointer-events: auto;
-  display: flex;
-  justify-content: center;
-  padding: 0.5rem;
-}
-
+/* Staff on the left side */
 .staff-container {
+  pointer-events: auto;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 0.75rem;
-  padding: 0.5rem 1rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  max-width: 280px;
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.5rem;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin-left: 0;
 }
 
 .staff-container svg {
-  max-width: 100%;
-  height: auto;
   display: block;
 }
 
@@ -78,6 +74,12 @@ html, body {
   border-radius: 1rem 1rem 0 0;
   padding: 0.75rem;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 200px);
+  max-width: 600px;
 }
 
 .quiz-row {
@@ -251,18 +253,13 @@ html, body {
 
 /* Tablet and up */
 @media (min-width: 768px) {
-  .top-bar {
-    padding: 1rem;
-  }
-
   .staff-container {
-    max-width: 350px;
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem;
   }
 
   .quiz-panel {
-    margin: 0 auto;
-    max-width: 600px;
+    width: calc(100% - 220px);
+    max-width: 700px;
     border-radius: 1rem;
     margin-bottom: 1rem;
   }
@@ -300,10 +297,10 @@ html, body {
 /* Large screens */
 @media (min-width: 1024px) {
   .staff-container {
-    max-width: 400px;
+    padding: 1rem;
   }
 
   .quiz-panel {
-    max-width: 700px;
+    max-width: 800px;
   }
 }

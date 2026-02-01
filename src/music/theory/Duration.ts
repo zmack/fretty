@@ -11,11 +11,11 @@ export const DURATION_NAMES: Record<Duration, string> = {
 };
 
 export const DURATION_SYMBOLS: Record<Duration, string> = {
-  whole: '𝅝',
-  half: '𝅗𝅥',
-  quarter: '♩',
-  eighth: '♪',
-  sixteenth: '𝅘𝅥𝅯'
+  whole: '1',
+  half: '½',
+  quarter: '¼',
+  eighth: '⅛',
+  sixteenth: '¹⁄₁₆'
 };
 
 export const DURATION_VALUES: Record<Duration, number> = {

@@ -15,8 +15,9 @@ export class StaffRenderer {
   render(note: Note, duration: Duration): void {
     this.container.innerHTML = '';
 
-    const width = Math.min(this.container.clientWidth - 20, 400);
-    const height = 120;
+    // Width for clef + time sig + note, tall for ledger lines
+    const width = 180;
+    const height = 200;
 
     this.renderer = new Renderer(this.container as HTMLDivElement, Renderer.Backends.SVG);
     this.renderer.resize(width, height);
@@ -24,7 +25,8 @@ export class StaffRenderer {
     const context = this.renderer.getContext();
     context.setFont('Arial', 10);
 
-    const stave = new Stave(10, 10, width - 20);
+    // Center vertically with room for ledger lines above and below
+    const stave = new Stave(0, 50, width - 10);
     stave.addClef('bass');
     stave.addTimeSignature('4/4');
     stave.setContext(context).draw();
