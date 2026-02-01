@@ -10,6 +10,14 @@ export const DURATION_NAMES: Record<Duration, string> = {
   sixteenth: 'Sixteenth'
 };
 
+export const DURATION_SYMBOLS: Record<Duration, string> = {
+  whole: '𝅝',
+  half: '𝅗𝅥',
+  quarter: '♩',
+  eighth: '♪',
+  sixteenth: '𝅘𝅥𝅯'
+};
+
 export const DURATION_VALUES: Record<Duration, number> = {
   whole: 4,
   half: 2,

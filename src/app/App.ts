@@ -43,6 +43,13 @@ export class App {
       () => this.nextQuestion()
     );
 
+    // Reset view button
+    elements.resetViewBtn.addEventListener('click', () => this.threeApp.resetView());
+    elements.resetViewBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      this.threeApp.resetView();
+    });
+
     this.store.subscribe(() => this.onStateChange());
     
     this.threeApp.animate();
