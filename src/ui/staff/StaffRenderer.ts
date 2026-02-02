@@ -231,7 +231,7 @@ export class StaffRenderer {
       "text",
     );
     legend2.setAttribute("x", "5");
-    legend2.setAttribute("y", String(legendY + 12));
+    legend2.setAttribute("y", String(legendY - 12));
     legend2.setAttribute("font-size", "8");
     legend2.setAttribute("font-family", "Arial, sans-serif");
     legend2.setAttribute("fill", "#666");
