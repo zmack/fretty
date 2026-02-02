@@ -4,13 +4,23 @@ export interface StringDefinition {
   name: string;
 }
 
-export interface InstrumentDefinition {
+export interface FrettedInstrumentDefinition {
+  type: 'fretted';
   name: string;
   strings: StringDefinition[];
   fretCount: number;
 }
 
-export const Bass4: InstrumentDefinition = {
+export interface KeyboardInstrumentDefinition {
+  type: 'keyboard';
+  name: string;
+  midiRange: { min: number; max: number };
+}
+
+export type InstrumentDefinition = FrettedInstrumentDefinition | KeyboardInstrumentDefinition;
+
+export const Bass4: FrettedInstrumentDefinition = {
+  type: 'fretted',
   name: '4-String Bass',
   strings: [
     { index: 0, openMidi: 28, name: 'E' },  // E1
@@ -29,6 +39,9 @@ export function getStringMidiRange(string: StringDefinition, fretCount: number):
 }
 
 export function getInstrumentMidiRange(instrument: InstrumentDefinition): { min: number; max: number } {
+  if (instrument.type === 'keyboard') {
+    return instrument.midiRange;
+  }
   const strings = instrument.strings;
   return {
     min: Math.min(...strings.map(s => s.openMidi)),

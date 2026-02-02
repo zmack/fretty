@@ -7,6 +7,7 @@ export interface UserAnswer {
   noteName?: NoteName;
   duration?: Duration;
   fretPosition?: FretPosition;
+  keyPosition?: number;
 }
 
 export interface AnswerResult {
@@ -21,11 +22,16 @@ export class AnswerChecker {
     const noteNameCorrect = answer.noteName === question.note.name;
     const durationCorrect = answer.duration === question.duration;
     
-    const positionCorrect = answer.fretPosition !== undefined &&
-      question.acceptablePositions.some(
+    let positionCorrect = false;
+    
+    if (answer.fretPosition !== undefined) {
+      positionCorrect = question.acceptablePositions.some(
         pos => pos.stringIndex === answer.fretPosition!.stringIndex &&
                pos.fret === answer.fretPosition!.fret
       );
+    } else if (answer.keyPosition !== undefined) {
+      positionCorrect = answer.keyPosition === question.note.midi;
+    }
 
     return {
       noteNameCorrect,

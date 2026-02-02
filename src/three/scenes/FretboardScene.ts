@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { FretboardFactory, type FretboardMeshes } from '../objects/FretboardFactory';
-import type { InstrumentDefinition } from '../../music/instruments/Bass4';
+import type { FrettedInstrumentDefinition } from '../../music/instruments/Bass4';
+import type { InstrumentVisualizer, InstrumentPosition } from '../../visualizers/InstrumentVisualizer';
+import type { FretPosition } from '../../music/instruments/FretMapping';
 
-export class FretboardScene {
+export class FretboardScene implements InstrumentVisualizer {
   private group: THREE.Group;
   private factory: FretboardFactory;
   private meshes: FretboardMeshes | null = null;
 
-  constructor(group: THREE.Group, instrument: InstrumentDefinition) {
+  constructor(group: THREE.Group, instrument: FrettedInstrumentDefinition) {
     this.group = group;
     this.factory = new FretboardFactory(instrument);
   }
@@ -30,7 +32,8 @@ export class FretboardScene {
     return this.meshes.hitAreas;
   }
 
-  highlightPosition(stringIndex: number, fret: number, color?: number): void {
+  highlightPosition(position: InstrumentPosition, color?: number): void {
+    const { stringIndex, fret } = position as FretPosition;
     if (this.meshes) {
       this.factory.highlightPosition(this.meshes.hitAreas, stringIndex, fret, color);
     }

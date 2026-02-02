@@ -77,6 +77,14 @@ export class Store {
     this.notify();
   }
 
+  setKeyPosition(keyIndex: number): void {
+    this.state = {
+      ...this.state,
+      userAnswer: { ...this.state.userAnswer, keyPosition: keyIndex }
+    };
+    this.notify();
+  }
+
   submitAnswer(result: AnswerResult): void {
     this.state = {
       ...this.state,
@@ -90,7 +98,8 @@ export class Store {
 
   canSubmit(): boolean {
     const { userAnswer } = this.state;
-    return !!(userAnswer.noteName && userAnswer.duration && userAnswer.fretPosition);
+    const hasPosition = userAnswer.fretPosition !== undefined || userAnswer.keyPosition !== undefined;
+    return !!(userAnswer.noteName && userAnswer.duration && hasPosition);
   }
 
   reset(): void {

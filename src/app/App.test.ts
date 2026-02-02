@@ -6,9 +6,9 @@ import { App } from './App';
 
 // Mock Three.js and related modules
 const mockThreeApp = {
-  getFretboardGroup: vi.fn().mockReturnValue({}),
+  getInstrumentGroup: vi.fn().mockReturnValue({}),
   setHitMeshes: vi.fn(),
-  setFretClickHandler: vi.fn(),
+  setHitClickHandler: vi.fn(),
   animate: vi.fn(),
   resetView: vi.fn(),
 };
@@ -26,20 +26,16 @@ const mockStaffRenderer = {
 
 vi.mock('../three/ThreeApp', () => ({
   ThreeApp: class {
-    getFretboardGroup = mockThreeApp.getFretboardGroup;
+    getInstrumentGroup = mockThreeApp.getInstrumentGroup;
     setHitMeshes = mockThreeApp.setHitMeshes;
-    setFretClickHandler = mockThreeApp.setFretClickHandler;
+    setHitClickHandler = mockThreeApp.setHitClickHandler;
     animate = mockThreeApp.animate;
     resetView = mockThreeApp.resetView;
   },
 }));
 
-vi.mock('../three/scenes/FretboardScene', () => ({
-  FretboardScene: class {
-    build = mockFretboardScene.build;
-    highlightPosition = mockFretboardScene.highlightPosition;
-    clearHighlights = mockFretboardScene.clearHighlights;
-  },
+vi.mock('../visualizers/createVisualizer', () => ({
+  createVisualizer: () => mockFretboardScene,
 }));
 
 vi.mock('../ui/staff/StaffRenderer', () => ({
@@ -55,7 +51,6 @@ vi.mock('../ui/quiz/QuizPanel', () => ({
 
 describe('App', () => {
   let container: HTMLElement;
-  let app: App;
 
   beforeEach(() => {
     // Create a container element
@@ -75,73 +70,73 @@ describe('App', () => {
   describe('initialization', () => {
     it('creates app without throwing', () => {
       expect(() => {
-        app = new App(container);
+        new App(container);
       }).not.toThrow();
     });
 
     it('creates the app shell DOM structure', () => {
-      app = new App(container);
+      new App(container);
       expect(container.querySelector('.app-shell')).not.toBeNull();
       expect(container.querySelector('.canvas-container')).not.toBeNull();
       expect(container.querySelector('.staff-container')).not.toBeNull();
       expect(container.querySelector('.quiz-panel')).not.toBeNull();
     });
 
-    it('initializes and calls getFretboardGroup', () => {
-      app = new App(container);
-      expect(mockThreeApp.getFretboardGroup).toHaveBeenCalled();
+    it('initializes and calls getInstrumentGroup', () => {
+      new App(container);
+      expect(mockThreeApp.getInstrumentGroup).toHaveBeenCalled();
     });
 
     it('builds the fretboard scene', () => {
-      app = new App(container);
+      new App(container);
       expect(mockFretboardScene.build).toHaveBeenCalled();
     });
 
     it('sets hit meshes on ThreeApp', () => {
-      app = new App(container);
+      new App(container);
       expect(mockThreeApp.setHitMeshes).toHaveBeenCalled();
     });
 
     it('starts animation loop', () => {
-      app = new App(container);
+      new App(container);
       expect(mockThreeApp.animate).toHaveBeenCalled();
     });
 
     it('generates first question on startup', () => {
-      app = new App(container);
+      new App(container);
       expect(mockStaffRenderer.render).toHaveBeenCalled();
     });
   });
 
   describe('fret click handling', () => {
-    it('registers fret click handler with ThreeApp', () => {
-      app = new App(container);
-      expect(mockThreeApp.setFretClickHandler).toHaveBeenCalledWith(expect.any(Function));
+    it('registers hit click handler with ThreeApp', () => {
+      new App(container);
+      expect(mockThreeApp.setHitClickHandler).toHaveBeenCalledWith(expect.any(Function));
     });
 
     it('highlights position when fret is clicked', () => {
-      app = new App(container);
+      new App(container);
       
       // Get the click handler that was registered
-      const clickHandler = mockThreeApp.setFretClickHandler.mock.calls[0][0];
+      const clickHandler = mockThreeApp.setHitClickHandler.mock.calls[0][0];
       
       // Simulate a fret click
-      clickHandler(1, 5);
+      clickHandler({ stringIndex: 1, fret: 5 });
       
       expect(mockFretboardScene.clearHighlights).toHaveBeenCalled();
-      expect(mockFretboardScene.highlightPosition).toHaveBeenCalledWith(1, 5);
+      expect(mockFretboardScene.highlightPosition).toHaveBeenCalledWith({ stringIndex: 1, fret: 5 });
     });
   });
 
   describe('reset view button', () => {
     it('creates reset view button', () => {
-      app = new App(container);
+      new App(container);
       const btn = container.querySelector('.reset-view-btn');
       expect(btn).not.toBeNull();
     });
 
     it('calls resetView on ThreeApp when clicked', () => {
-      app = new App(container);
+      new App(container);
       
       const btn = container.querySelector('.reset-view-btn') as HTMLElement;
       btn.click();

@@ -8,16 +8,16 @@ export class ThreeApp {
   private container: HTMLElement;
   private raycaster: THREE.Raycaster;
   private pointer: THREE.Vector2;
-  private onFretClick?: (stringIndex: number, fret: number) => void;
+  private onHitClick?: (userData: Record<string, number>) => void;
   private hitMeshes: THREE.Mesh[] = [];
-  private fretboardGroup: THREE.Group;
+  private instrumentGroup: THREE.Group;
   private controls: OrbitControls;
 
   constructor(container: HTMLElement) {
     this.container = container;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
-    this.fretboardGroup = new THREE.Group();
+    this.instrumentGroup = new THREE.Group();
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -38,7 +38,7 @@ export class ThreeApp {
     this.camera.lookAt(-1, 0, 0);
 
     this.scene = new THREE.Scene();
-    this.scene.add(this.fretboardGroup);
+    this.scene.add(this.instrumentGroup);
 
     // Setup orbit controls for mouse/touch rotation
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -106,10 +106,10 @@ export class ThreeApp {
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(this.hitMeshes);
 
-    if (intersects.length > 0 && this.onFretClick) {
+    if (intersects.length > 0 && this.onHitClick) {
       const hit = intersects[0].object;
-      const userData = hit.userData as { stringIndex: number; fret: number };
-      this.onFretClick(userData.stringIndex, userData.fret);
+      const userData = hit.userData as Record<string, number>;
+      this.onHitClick(userData);
     }
   }
 
@@ -141,16 +141,16 @@ export class ThreeApp {
     return this.scene;
   }
 
-  getFretboardGroup(): THREE.Group {
-    return this.fretboardGroup;
+  getInstrumentGroup(): THREE.Group {
+    return this.instrumentGroup;
   }
 
   setHitMeshes(meshes: THREE.Mesh[]): void {
     this.hitMeshes = meshes;
   }
 
-  setFretClickHandler(handler: (stringIndex: number, fret: number) => void): void {
-    this.onFretClick = handler;
+  setHitClickHandler(handler: (userData: Record<string, number>) => void): void {
+    this.onHitClick = handler;
   }
 
   render(): void {

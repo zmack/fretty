@@ -1,37 +1,41 @@
 import { Store } from './store';
 import { ThreeApp } from '../three/ThreeApp';
-import { FretboardScene } from '../three/scenes/FretboardScene';
 import { AppShell } from '../ui/layout/AppShell';
 import { StaffRenderer } from '../ui/staff/StaffRenderer';
 import { QuizPanel } from '../ui/quiz/QuizPanel';
 import { NoteGenerator } from '../music/generation/NoteGenerator';
 import { AnswerChecker } from '../music/evaluation/AnswerChecker';
 import { Bass4 } from '../music/instruments/Bass4';
+import { createVisualizer } from '../visualizers/createVisualizer';
+import type { InstrumentVisualizer, InstrumentPosition } from '../visualizers/InstrumentVisualizer';
+import type { InstrumentDefinition } from '../music/instruments/Bass4';
 
 export class App {
   private store: Store;
   private threeApp: ThreeApp;
-  private fretboardScene: FretboardScene;
+  private visualizer: InstrumentVisualizer;
   private staffRenderer: StaffRenderer;
   private noteGenerator: NoteGenerator;
   private answerChecker: AnswerChecker;
+  private instrument: InstrumentDefinition;
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, instrument: InstrumentDefinition = Bass4) {
     this.store = new Store();
-    this.noteGenerator = new NoteGenerator(Bass4);
+    this.instrument = instrument;
+    this.noteGenerator = new NoteGenerator(instrument);
     this.answerChecker = new AnswerChecker();
 
     const shell = new AppShell(container);
     const elements = shell.getElements();
 
     this.threeApp = new ThreeApp(elements.canvasContainer);
-    this.fretboardScene = new FretboardScene(this.threeApp.getFretboardGroup(), Bass4);
+    this.visualizer = createVisualizer(instrument, this.threeApp.getInstrumentGroup());
     
-    const hitMeshes = this.fretboardScene.build();
+    const hitMeshes = this.visualizer.build();
     this.threeApp.setHitMeshes(hitMeshes);
     
-    this.threeApp.setFretClickHandler((stringIndex, fret) => {
-      this.handleFretClick(stringIndex, fret);
+    this.threeApp.setHitClickHandler((userData) => {
+      this.handlePositionClick(userData as unknown as InstrumentPosition);
     });
 
     this.staffRenderer = new StaffRenderer(elements.staffContainer);
@@ -56,12 +60,19 @@ export class App {
     this.nextQuestion();
   }
 
-  private handleFretClick(stringIndex: number, fret: number): void {
+  private handlePositionClick(position: InstrumentPosition): void {
     if (this.store.getState().appState !== 'answering') return;
     
-    this.fretboardScene.clearHighlights();
-    this.fretboardScene.highlightPosition(stringIndex, fret);
-    this.store.setFretPosition({ stringIndex, fret });
+    this.visualizer.clearHighlights();
+    this.visualizer.highlightPosition(position);
+    
+    if (this.instrument.type === 'fretted') {
+      const { stringIndex, fret } = position as { stringIndex: number; fret: number };
+      this.store.setFretPosition({ stringIndex, fret });
+    } else {
+      const { keyIndex } = position as { keyIndex: number };
+      this.store.setKeyPosition(keyIndex);
+    }
   }
 
   private submitAnswer(): void {
@@ -72,22 +83,27 @@ export class App {
 
     const result = this.answerChecker.check(state.currentQuestion, state.userAnswer);
     
-    if (result.positionCorrect) {
-      this.fretboardScene.highlightPosition(
-        state.userAnswer.fretPosition!.stringIndex,
-        state.userAnswer.fretPosition!.fret,
-        0x4caf50
-      );
+    if (this.instrument.type === 'fretted') {
+      const position = state.userAnswer.fretPosition!;
+      if (result.positionCorrect) {
+        this.visualizer.highlightPosition(position, 0x4caf50);
+      } else {
+        this.visualizer.highlightPosition(position, 0xf44336);
+        
+        const correctPos = state.currentQuestion.acceptablePositions[0];
+        if (correctPos) {
+          this.visualizer.highlightPosition(correctPos, 0x4caf50);
+        }
+      }
     } else {
-      this.fretboardScene.highlightPosition(
-        state.userAnswer.fretPosition!.stringIndex,
-        state.userAnswer.fretPosition!.fret,
-        0xf44336
-      );
-      
-      const correctPos = state.currentQuestion.acceptablePositions[0];
-      if (correctPos) {
-        this.fretboardScene.highlightPosition(correctPos.stringIndex, correctPos.fret, 0x4caf50);
+      const keyIndex = state.userAnswer.keyPosition!;
+      if (result.positionCorrect) {
+        this.visualizer.highlightPosition({ keyIndex }, 0x4caf50);
+      } else {
+        this.visualizer.highlightPosition({ keyIndex }, 0xf44336);
+        
+        const correctMidi = state.currentQuestion.note.midi;
+        this.visualizer.highlightPosition({ keyIndex: correctMidi }, 0x4caf50);
       }
     }
 
@@ -102,7 +118,7 @@ export class App {
   private nextQuestion(): void {
     const question = this.noteGenerator.generate();
     this.store.setQuestion(question);
-    this.fretboardScene.clearHighlights();
+    this.visualizer.clearHighlights();
     this.staffRenderer.render(question.note, question.duration, false);
   }
 

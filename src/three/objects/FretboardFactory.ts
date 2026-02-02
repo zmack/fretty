@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { InstrumentDefinition } from '../../music/instruments/Bass4';
+import type { FrettedInstrumentDefinition } from '../../music/instruments/Bass4';
 
 export interface FretboardMeshes {
   neck: THREE.Group;
@@ -10,7 +10,7 @@ export interface FretboardMeshes {
 }
 
 export class FretboardFactory {
-  private instrument: InstrumentDefinition;
+  private instrument: FrettedInstrumentDefinition;
 
   private readonly stringSpacing = 0.5;
   private readonly fretSpacing = 0.55;
@@ -18,7 +18,7 @@ export class FretboardFactory {
   private readonly neckDepth = 0.15;
   private readonly neckThickness = 0.08;
 
-  constructor(instrument: InstrumentDefinition) {
+  constructor(instrument: FrettedInstrumentDefinition) {
     this.instrument = instrument;
     this.neckWidth = (instrument.strings.length - 1) * this.stringSpacing + 0.6;
   }

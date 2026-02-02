@@ -4,6 +4,7 @@ export interface AppShellElements {
   canvasContainer: HTMLElement;
   quizPanel: HTMLElement;
   resetViewBtn: HTMLElement;
+  instrumentToggle: HTMLElement;
 }
 
 export class AppShell {
@@ -44,15 +45,24 @@ export class AppShell {
     resetViewBtn.innerHTML = '⟲';
     resetViewBtn.title = 'Reset view';
 
+    // Instrument toggle
+    const instrumentToggle = document.createElement('div');
+    instrumentToggle.className = 'instrument-toggle';
+    instrumentToggle.innerHTML = `
+      <button class="toggle-btn active" data-instrument="bass">🎸 Bass</button>
+      <button class="toggle-btn" data-instrument="piano">🎹 Piano</button>
+    `;
+
     overlay.appendChild(staffContainer);
     overlay.appendChild(quizPanel);
     overlay.appendChild(resetViewBtn);
+    overlay.appendChild(instrumentToggle);
 
     root.appendChild(canvasContainer);
     root.appendChild(overlay);
     container.appendChild(root);
 
-    return { root, staffContainer, canvasContainer, quizPanel, resetViewBtn };
+    return { root, staffContainer, canvasContainer, quizPanel, resetViewBtn, instrumentToggle };
   }
 
   getElements(): AppShellElements {
